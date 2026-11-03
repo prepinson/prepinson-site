@@ -21,12 +21,12 @@ HORSE_DISCIPLINES = {
 
 TEXT_UPDATES = {
     "home_title": (
-        "Haras de Prepinson | Breeding, Training & Sales",
-        "Haras de Prepinson | Élevage, formation et vente de chevaux",
-        "Haras de Prepinson | Fokkerij, opleiding en verkoop",
-        "Haras de Prepinson | Zucht, Ausbildung und Verkauf",
-        "Haras de Prepinson | Avel, utbildning och försäljning",
-        "Haras de Prepinson | Zuucht, Ausbildung a Verkaf",
+        "Haras de Prepinson - Horse Breeding, Training & Sales + Holiday Home Rentals",
+        "Haras de Prepinson - Élevage, formation et vente de chevaux + Locations de vacances",
+        "Haras de Prepinson - Paardenfokkerij, opleiding en verkoop + Vakantieverhuur",
+        "Haras de Prepinson - Pferdezucht, Ausbildung und Verkauf + Ferienhausvermietung",
+        "Haras de Prepinson - Hästavel, utbildning och försäljning + Uthyrning av semesterhus",
+        "Haras de Prepinson - Päerdszuucht, Ausbildung a Verkaf + Vakanzenhaiser verlounen",
     ),
     "home_desc": (
         "Breeding and training stable in Ortho, in the Belgian Ardennes. Young horse development, sales and boarding, with 30 hectares of fields and professional arenas.",
