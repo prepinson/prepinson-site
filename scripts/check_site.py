@@ -156,7 +156,7 @@ for path in sorted(expected):
     if canonicals != [canonical]:
         fail(rel, f"canonical mismatch {canonicals}")
     expected_alts = {code: DOMAIN + f"/{code}/" + (route + "/" if route else "") for code in PUBLISHED_LANGUAGES}
-    expected_alts["x-default"] = DOMAIN + ("/" if not route else f"/en/{route}/")
+    expected_alts["x-default"] = DOMAIN + "/en/" + (route + "/" if route else "")
     alts = {hreflang: href for rels, hreflang, href in links if rels == "alternate" and hreflang}
     if alts != expected_alts:
         fail(rel, f"hreflang mismatch {alts}")
@@ -165,6 +165,8 @@ for path in sorted(expected):
             fail(rel, f"missing {key}")
     if metas.get("og:url") != canonical:
         fail(rel, "og:url differs from canonical")
+    if metas.get("og:locale") != {"en": "en_GB", "fr": "fr_BE", "sv": "sv_SE"}[lang]:
+        fail(rel, "Open Graph locale must use language_TERRITORY")
     if metas.get("og:image") != ASSET_DOMAIN + ("/assets/og-houses.jpg" if route.startswith("houses") else "/assets/og-prepinson.jpg"):
         fail(rel, "unexpected social image")
     if metas.get("twitter:image") != metas.get("og:image"):
@@ -222,8 +224,8 @@ for path in sorted(expected):
 gateway = (DIST / "index.html").read_text(encoding="utf-8")
 if "—" in gateway:
     fail("index.html", "language gateway contains an em dash")
-if 'name="robots" content="noindex' in gateway or f'<link rel="canonical" href="{DOMAIN}/">' not in gateway:
-    fail("index.html", "root language gateway must be indexable with its own canonical")
+if 'name="robots" content="noindex' in gateway or f'<link rel="canonical" href="{DOMAIN}/en/">' not in gateway:
+    fail("index.html", "fallback gateway must consolidate to the default content homepage")
 for phrase in ("Welcome to", "Bienvenue à", "Välkommen till"):
     if phrase not in gateway:
         fail("index.html", f"missing greeting {phrase}")
@@ -242,12 +244,18 @@ if "/* /404.html 404" not in (DIST / "_redirects").read_text(encoding="utf-8"):
 ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
 tree = ET.parse(DIST / "sitemap.xml")
 urls = tree.findall("s:url", ns)
-if len(urls) != len(PUBLISHED_LANGUAGES) * len(ROUTES) + 1:
-    fail("sitemap.xml", f"expected {len(PUBLISHED_LANGUAGES)*len(ROUTES)+1} URLs, got {len(urls)}")
+expected_locations = {DOMAIN + f"/{lang}/" + (route + "/" if route else "") for lang in PUBLISHED_LANGUAGES for route in ROUTES}
+locations = [node.findtext("s:loc", namespaces=ns) for node in urls]
+if len(locations) != len(expected_locations) or set(locations) != expected_locations:
+    fail("sitemap.xml", "must contain each canonical content page exactly once, without redirects")
 for node in urls:
+    loc = node.findtext("s:loc", namespaces=ns)
+    route = loc.removeprefix(DOMAIN + "/").split("/", 1)[1]
+    expected_links = {lang: DOMAIN + f"/{lang}/" + route for lang in PUBLISHED_LANGUAGES}
+    expected_links["x-default"] = DOMAIN + "/en/" + route
     alternates = node.findall("x:link", ns)
-    if len(alternates) != len(PUBLISHED_LANGUAGES) + 1:
-        fail("sitemap.xml", "URL without complete alternate set")
+    if len(alternates) != len(expected_links) or {a.get("hreflang"): a.get("href") for a in alternates} != expected_links:
+        fail("sitemap.xml", f"incorrect alternate targets for {loc}")
 
 robots = (DIST / "robots.txt").read_text(encoding="utf-8")
 if "Disallow:" in robots or f"Sitemap: {DOMAIN}/sitemap.xml" not in robots:
