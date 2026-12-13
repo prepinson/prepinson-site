@@ -448,7 +448,15 @@ def gateway():
 
 
 def not_found():
-    return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page not found | Prepinson</title><link rel="preload" href="/assets/fonts/cormorant-garamond-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/dm-sans-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css?v={ASSET_VERSION}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script src="/app.js?v={ASSET_VERSION}" defer></script></head><body class="not-found" data-page="404"><main><div class="not-found-visual">{image("prepinson-horse-handler-outdoors.webp", "Horse and handler at Haras de Prepinson", cls="not-found-photo", hero=True)}</div><section class="not-found-panel"><a class="gateway-brand" href="/en/" data-404-home><img src="/assets/logo.png?v={ASSET_VERSION}" width="260" height="260" alt=""><span>PREPINSON<small>HARAS DE PREPINSON</small></span></a><p class="eyebrow">404</p><h1 data-404-title>This path seems to have wandered off.</h1><p data-404-copy>Even the horses take the wrong trail sometimes. Let us take you back to Prepinson.</p><a class="btn dark" href="/en/" data-404-action>Return to Prepinson {icon("arrow-up-right")}</a></section></main></body></html>'
+    destinations = []
+    for route, label_key in (("houses", "nav_houses"), ("horses", "nav_horses"), ("contact", "nav_contact")):
+        labels = {f"data-label-{lang}": tx(label_key, lang) for lang in PUBLISHED_LANGUAGES}
+        destinations.append(editorial_link(
+            url(FALLBACK_LANGUAGE, route), tx(label_key, FALLBACK_LANGUAGE),
+            data_404_route=route, **labels,
+        ))
+    recovery_links = f'<nav class="related-links not-found-links">{"".join(destinations)}</nav>'
+    return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page not found | Prepinson</title><link rel="preload" href="/assets/fonts/cormorant-garamond-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/dm-sans-regular.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css?v={ASSET_VERSION}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script src="/app.js?v={ASSET_VERSION}" defer></script></head><body class="not-found" data-page="404"><main><div class="not-found-visual">{image("prepinson-horse-handler-outdoors.webp", "Horse and handler at Haras de Prepinson", cls="not-found-photo", hero=True)}</div><section class="not-found-panel"><a class="gateway-brand" href="/en/" data-404-home><img src="/assets/logo.png?v={ASSET_VERSION}" width="260" height="260" alt=""><span>PREPINSON<small>HARAS DE PREPINSON</small></span></a><p class="eyebrow">404</p><h1 data-404-title>This path seems to have wandered off.</h1><p data-404-copy>Even the horses take the wrong trail sometimes. Let us take you back to Prepinson.</p><a class="btn dark" href="/en/" data-404-action>Return to Prepinson {icon("arrow-up-right")}</a>{recovery_links}</section></main></body></html>'
 
 
 def confirmation_page(lang, kind):

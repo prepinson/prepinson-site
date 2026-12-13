@@ -44,7 +44,9 @@
   if (body.dataset.page === '404') {
     const supported = __PUBLISHED_LANGUAGES__;
     const browserLanguage = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase();
-    const language = supported.find((code) => browserLanguage === code || browserLanguage.startsWith(`${code}-`)) || 'en';
+    const routeLanguage = location.pathname.split('/')[1];
+    const language = supported.includes(routeLanguage) ? routeLanguage
+      : supported.find((code) => browserLanguage === code || browserLanguage.startsWith(`${code}-`)) || 'en';
     const copy = {
       en: ['This path seems to have wandered off.', 'Even the horses take the wrong trail sometimes. Let us take you back to Prepinson.', 'Return to Prepinson'],
       fr: ['Cette page semble s’être égarée.', 'Même les chevaux se trompent parfois de chemin. Revenons ensemble à Prepinson.', 'Revenir à Prepinson'],
@@ -61,6 +63,10 @@
     action.firstChild.textContent = `${copy[language][2]} `;
     action.href = home;
     document.querySelector('[data-404-home]').href = home;
+    for (const link of document.querySelectorAll('[data-404-route]')) {
+      link.href = `${home}${link.dataset['404Route']}/`;
+      link.firstChild.textContent = link.getAttribute(`data-label-${language}`);
+    }
   }
 
   const openDialogs = () => Array.from(document.querySelectorAll('dialog[open]'));

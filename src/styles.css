@@ -395,6 +395,9 @@ em { font-weight: 400; }
 .gateway nav a::after { content: '→'; font-family: var(--sans); }
 .gateway nav a:hover { background: var(--ink); color: white; border-color: var(--ink); }
 .not-found-panel .btn { margin-top: 25px; }
+.not-found-links { margin-top: 14px; }
+.not-found-links .editorial-link { min-height: 44px; gap: 12px; }
+
 .reveal { animation: appear .85s ease-out both; }
 @keyframes appear { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 
