@@ -30,4 +30,17 @@ for (const [headers, destination] of [
   assert.equal(response.status, 302);
   assert.equal(new URL(response.headers.get('location')).pathname + new URL(response.headers.get('location')).search, destination);
 }
-console.log('PASS: active languages, disabled routes, and root language selection');
+for (const [query, status, destination] of [
+  ['p=1989', 301, '/en/houses/'],
+  ['p=2347', 301, '/en/horses/'],
+  ['p=5829', 301, '/en/horses/facilities/'],
+  ['p=5902&utm_source=archive', 301, '/en/houses/?utm_source=archive'],
+  ['p=9999', 302, '/fr/?p=9999'],
+  ['p=1989&p=2347', 302, '/fr/?p=1989&p=2347'],
+]) {
+  const request = new Request(`https://example.net/?${query}`, { headers: { 'accept-language': 'fr-FR' } });
+  const response = await redirect(request, {});
+  assert.equal(response.status, status);
+  assert.equal(response.headers.get('location'), `https://example.net${destination}`);
+}
+console.log('PASS: active languages, disabled routes, root language selection, and legacy WordPress shortlinks');

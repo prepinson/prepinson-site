@@ -1,5 +1,13 @@
 const supported = ["fr", "en", "sv"];
 
+// Historic WordPress shortlinks found in the pre-migration page headers.
+const wordpressShortlinks = new Map([
+  ["1989", "/en/houses/"],
+  ["2347", "/en/horses/"],
+  ["5829", "/en/horses/facilities/"],
+  ["5902", "/en/houses/"],
+]);
+
 function preferredLanguage(request) {
   const cookie = request.headers.get("cookie") || "";
   const saved = cookie.match(/(?:^|;\s*)prepinson-language=([a-z]{2})(?:;|$)/);
@@ -19,10 +27,13 @@ function preferredLanguage(request) {
 export default async (request, context) => {
   const incoming = new URL(request.url);
   if (incoming.pathname !== "/") return context.next();
-  const destination = new URL(`/${preferredLanguage(request)}/`, incoming.origin);
+  const postIds = incoming.searchParams.getAll("p");
+  const legacyPath = postIds.length === 1 ? wordpressShortlinks.get(postIds[0]) : undefined;
+  const destination = new URL(legacyPath ?? `/${preferredLanguage(request)}/`, incoming.origin);
   destination.search = incoming.search;
+  if (legacyPath) destination.searchParams.delete("p");
   return new Response(null, {
-    status: 302,
+    status: legacyPath ? 301 : 302,
     headers: {
       location: destination.toString(),
       "cache-control": "private, no-store",

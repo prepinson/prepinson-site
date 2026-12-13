@@ -12,6 +12,8 @@ LEGACY_ROUTES = (
  ('/fr/chevaux/', '/fr/horses/', 301),
  ('/horses-gallery/', '/en/horses/facilities/', 301),
  ('/fr/galerie-des-chevaux/', '/fr/horses/facilities/', 301),
+ ('/the-house', '/en/houses/', 301),
+ ('/the-house/', '/en/houses/', 301),
  ('/the-house-gallery/', '/en/houses/', 301),
  ('/fr/la-maison/', '/fr/houses/', 301),
  ('/fr/la-galerie-photo-de-la-maison/', '/fr/houses/', 301),
